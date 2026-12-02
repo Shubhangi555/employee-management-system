@@ -1,4 +1,4 @@
-package com.shubhangi.employeemanagement.entity;
+package com.shubhangi.employee_management_system.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
