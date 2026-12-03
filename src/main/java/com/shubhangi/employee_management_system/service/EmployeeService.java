@@ -22,4 +22,26 @@ public class EmployeeService{
     public Optional<Employee> getEmployeeById(Long id){
         return employeeRepository.findById(id);
     }
-}
+    public Employee updateEmployee(Long id, Employee updatedEmployee ){
+        Employee existingEmployee = employeeRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Employee not found with id: " + id));
+
+existingEmployee.setName(updatedEmployee.getName());
+existingEmployee.setEmail(updatedEmployee.getEmail());
+existingEmployee.setDepartment(updatedEmployee.getDepartment());
+existingEmployee.setSalary(updatedEmployee.getSalary());
+
+   return employeeRepository.save(existingEmployee);
+    }
+    public void deleteEmployee(Long id) {
+
+        Employee employee = employeeRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException(
+            "Employee not found with id: " + id
+          ));
+
+           employeeRepository.delete(employee);
+          }
+
+
+} 
