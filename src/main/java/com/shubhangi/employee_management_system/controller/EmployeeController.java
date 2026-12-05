@@ -17,6 +17,17 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import org.springframework.data.domain.Sort;
+
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @RestController
 @RequestMapping("/api/employees")
 public class EmployeeController {
@@ -27,8 +38,38 @@ public class EmployeeController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Employee>> getAllEmployees() {
-        List<Employee> employees = employeeService.getAllEmployees();
+    public ResponseEntity<Page<Employee>> getAllEmployees(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "salary") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+
+            Set<String> allowedSortFields = Set.of(
+                "name",
+                "email",
+                "department",
+                "salary"
+            );
+            if (!allowedSortFields.contains(sortBy)) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                      "Invalid sorting field: " + sortBy
+                    );
+                    }
+            if (page < 0 || size <= 0 || size > 100) {
+                    throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                            "Page must be 0 or greater, and size must be between 1 and 100"
+                                                );
+                                                }
+            
+
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                        : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<Employee> employees = employeeService.getAllEmployees(pageable);
         return ResponseEntity.ok(employees);
     }
 
