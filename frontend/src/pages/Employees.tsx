@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import EmployeeDetails from "../components/EmployeeDetails";
 import EmployeeForm from "../components/EmployeeForm";
 import {
 	createEmployee,
@@ -30,7 +31,7 @@ const Employees = () => {
 	const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
 		null,
 	);
-
+	const [viewEmployee, setViewEmployee] = useState<Employee | null>(null);
 	const pageSize = 10;
 
 	useEffect(() => {
@@ -162,6 +163,12 @@ const Employees = () => {
 					}}
 				/>
 			)}
+			{viewEmployee && (
+				<EmployeeDetails
+					employee={viewEmployee}
+					onClose={() => setViewEmployee(null)}
+				/>
+			)}
 
 			{/* Search and Filter Controls */}
 			<div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -255,6 +262,13 @@ const Employees = () => {
 									</td>
 									<td className="px-6 py-4">
 										<div className="flex gap-3">
+											<button
+												type="button"
+												onClick={() => setViewEmployee(employee)}
+												className="font-medium text-emerald-600 hover:text-emerald-800"
+											>
+												View
+											</button>
 											<button
 												type="button"
 												onClick={() => handleEditEmployee(employee)}
