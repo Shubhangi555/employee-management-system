@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { getEmployees } from "../services/employeeService";
+import EmployeeForm from "../components/EmployeeForm";
+import {
+	createEmployee,
+	deleteEmployee,
+	getEmployees,
+	updateEmployee,
+} from "../services/employeeService";
 import type { Employee } from "../types/employee";
 
 const Employees = () => {
@@ -16,6 +22,14 @@ const Employees = () => {
 	const [currentPage, setCurrentPage] = useState(0);
 	const [totalPages, setTotalPages] = useState(0);
 	const [totalElements, setTotalElements] = useState(0);
+
+	const [refreshKey, setRefreshKey] = useState(0);
+
+	const [showForm, setShowForm] = useState(false);
+
+	const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
+		null,
+	);
 
 	const pageSize = 10;
 
@@ -43,8 +57,53 @@ const Employees = () => {
 		};
 
 		fetchEmployees();
-	}, [currentPage, sortBy, direction]);
+	}, [currentPage, sortBy, direction, refreshKey]);
+	// Open form for adding an employee
+	const handleAddEmployee = () => {
+		setSelectedEmployee(null);
+		setShowForm(true);
+	};
 
+	// Open form for editing an employee
+	const handleEditEmployee = (employee: Employee) => {
+		setSelectedEmployee(employee);
+		setShowForm(true);
+	};
+
+	// Create or update employee
+	const handleFormSubmit = async (employeeData: Omit<Employee, "id">) => {
+		if (selectedEmployee) {
+			await updateEmployee(selectedEmployee.id, employeeData);
+		} else {
+			await createEmployee(employeeData);
+			setCurrentPage(0);
+		}
+
+		setShowForm(false);
+		setSelectedEmployee(null);
+		setRefreshKey((previous) => previous + 1);
+	};
+
+	// Delete employee
+	const handleDeleteEmployee = async (id: number) => {
+		const confirmed = window.confirm(
+			"Are you sure you want to delete this employee?",
+		);
+
+		if (!confirmed) return;
+
+		try {
+			await deleteEmployee(id);
+
+			if (employees.length === 1 && currentPage > 0) {
+				setCurrentPage((previous) => previous - 1);
+			} else {
+				setRefreshKey((previous) => previous + 1);
+			}
+		} catch {
+			setError("Failed to delete employee. Please try again.");
+		}
+	};
 	const departments = [
 		"All",
 		...new Set(employees.map((employee) => employee.department)),
@@ -75,13 +134,34 @@ const Employees = () => {
 	return (
 		<div className="space-y-6">
 			{/* Page Header */}
-			<div>
-				<h2 className="text-2xl font-bold text-slate-800">Employees</h2>
+			<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+				<div>
+					<h2 className="text-2xl font-bold text-slate-800">Employees</h2>
 
-				<p className="mt-1 text-sm text-slate-500">
-					Manage and view all registered employees.
-				</p>
+					<p className="mt-1 text-sm text-slate-500">
+						Manage and view all registered employees.
+					</p>
+				</div>
+
+				<button
+					type="button"
+					onClick={handleAddEmployee}
+					className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700"
+				>
+					+ Add Employee
+				</button>
 			</div>
+
+			{showForm && (
+				<EmployeeForm
+					initialData={selectedEmployee ?? undefined}
+					onSubmit={handleFormSubmit}
+					onCancel={() => {
+						setShowForm(false);
+						setSelectedEmployee(null);
+					}}
+				/>
+			)}
 
 			{/* Search and Filter Controls */}
 			<div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -153,6 +233,7 @@ const Employees = () => {
 								<th className="px-6 py-4 font-medium">Email</th>
 								<th className="px-6 py-4 font-medium">Department</th>
 								<th className="px-6 py-4 font-medium">Salary</th>
+								<th className="px-6 py-4 font-medium">Actions</th>
 							</tr>
 						</thead>
 
@@ -171,6 +252,25 @@ const Employees = () => {
 
 									<td className="px-6 py-4 font-medium text-slate-800">
 										₹{employee.salary.toLocaleString("en-IN")}
+									</td>
+									<td className="px-6 py-4">
+										<div className="flex gap-3">
+											<button
+												type="button"
+												onClick={() => handleEditEmployee(employee)}
+												className="font-medium text-blue-600 hover:text-blue-800"
+											>
+												Edit
+											</button>
+
+											<button
+												type="button"
+												onClick={() => handleDeleteEmployee(employee.id)}
+												className="font-medium text-red-600 hover:text-red-800"
+											>
+												Delete
+											</button>
+										</div>
 									</td>
 								</tr>
 							))}
