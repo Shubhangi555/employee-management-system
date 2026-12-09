@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import Employees from "./pages/Employees";
-
+import Departments from "./pages/Departments";
 function App() {
 	return (
 		<BrowserRouter>
@@ -21,6 +21,14 @@ function App() {
 					element={
 						<DashboardLayout>
 							<Employees />
+						</DashboardLayout>
+					}
+				/>
+				<Route
+				  path="/departments"
+				    element={
+					    <DashboardLayout>
+						    <Departments />
 						</DashboardLayout>
 					}
 				/>
